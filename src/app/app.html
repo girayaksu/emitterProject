@@ -1,0 +1,58 @@
+<h2>Sepetim</h2>
+
+@if(cart().length === 0){
+<div class="selected">Sepetiniz su an bos</div>
+}@else {
+<ul>
+  @for(item of cart();track item.product.id){
+  <li>
+    <b>{{ item.product.name }}</b>
+    -Adet : {{ item.quantity }} -Birim :
+    {{ item.product.price | currency : 'USD' : 'symbol' }} -Satır :
+    {{ item.product.price * item.quantity | currency : 'USD' : 'symbol' }}
+
+    <button type="button" (click)="removeFromCart(item.product.id)">-</button>
+  </li>
+  }
+</ul>
+
+<hr>
+
+<div class="selected">
+<b>Genel Toplam</b>
+{{cartTotal() | currency:'USD':'symbol'}}
+</div>
+}
+
+<!--Secili ürün gösterimi-->
+
+@if(selectedProduct() !== null){
+<div class="selected">
+  <b>Secilen ürün : </b>
+  {{ selectedProduct()!.name }}
+  {{ selectedProduct()!.price | currency : 'USD' : 'symbol' }}
+</div>
+}@else {
+<div class="selected">Henüz ürün secilmedi</div>
+}
+
+<hr />
+
+<h2>Ürün listesi</h2>
+
+<label>
+  Ürün adı ara:
+  <input type="text" placeholder="ör:klav" [(ngModel)]="searchText" />
+</label>
+
+<label>
+  Maksimum fiyat:
+  <input type="number" placeholder="ör:3000" [(ngModel)]="maxPrice" />
+</label>
+
+<app-product-list
+  [products]="products() | productFilter : searchText() : maxPrice()"
+  (addToCart)="onAddToCart($event)"
+  (selected)="onChildSelected($event)"
+>
+</app-product-list>
